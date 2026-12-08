@@ -148,6 +148,17 @@
     }
 
     #empty-message { color: #666; font-style: italic; }
+
+    /* Small red outline button, so it doesn't look like the main "Add" button. */
+    .delete-button {
+      margin-top: 8px;
+      padding: 4px 12px;
+      border: 1px solid #a1251b;
+      background: white;
+      color: #a1251b;
+    }
+
+    .delete-button:hover { background: #fde2e1; }
   </style>
 </head>
 <body>
@@ -360,6 +371,23 @@
 
         statusLabel.append(statusSelect);
         item.append(statusLabel);
+
+        // Delete button: asks first, then removes this problem for good.
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete";
+        deleteButton.setAttribute("aria-label", "Delete " + problem.title);
+
+        deleteButton.addEventListener("click", () => {
+          if (!confirm('Delete "' + problem.title + '"? This can\'t be undone.')) return;
+          // Keep every problem except this one (`problem` is the real object in `problems`).
+          problems = problems.filter((other) => other !== problem);
+          saveProblems();
+          render(); // redraw so the list, filter, and empty message update
+        });
+
+        item.append(deleteButton);
 
         list.append(item);
       }
